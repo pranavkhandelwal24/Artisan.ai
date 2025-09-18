@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "buildCommand": "node vercel-build.js",
+  "builds": [
+    {
+      "src": "api/index.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "50mb",
+        "includeFiles": [
+          "app/__init__.py",
+          "app/api/__init__.py",
+          "app/api/routes.py",
+          "app/auth/__init__.py",
+          "app/auth/routes.py",
+          "app/models.py",
+          "app/utils.py",
+          "config.py"
+        ]
+      }
+    },
+    {
+      "src": "app/static/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "static/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "rewrites": [
+    { "source": "/static/(.*)", "destination": "/app/static/$1" },
+    { "source": "/static/(.*)", "destination": "/static/$1" },
+    { "source": "/(.*)", "destination": "/api" }
+  ],
+  "env": {
+    "FLASK_APP": "app.py",
+    "FLASK_ENV": "production",
+    "FLASK_DEBUG": "0",
+    "PYTHONUNBUFFERED": "true",
+    "PYTHONPATH": "/var/task:/var/task/app",
+    "GUNICORN_CMD_ARGS": "--workers=1 --threads=4 --worker-class=gevent --timeout 300 --keep-alive 120",
+    "GOOGLE_APPLICATION_CREDENTIALS": "./firebase-service-account.json"
+  },
+  "build": {
+    "env": {
+      "PYTHON_VERSION": "3.9",
+      "NODE_VERSION": "16.x"
+    }
+  },
+  "regions": ["sin1"],
+  "public": false,
+  "cleanUrls": true,
+  "trailingSlash": false
+}
